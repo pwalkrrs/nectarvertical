@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Culture Feed Celebration</title>
+  <link href="https://fonts.googleapis.comcom/css2?family=Inter:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-color: #f8f9fa;
+      --card-bg-color: rgba(255, 255, 255, 0.6);
+      --text-color: #212529;
+      --heading-color: #112047;
+      --subtle-text-color: #495057;
+      --border-color: rgba(0, 0, 0, 0.1);
+      --shadow-color: rgba(0, 0, 0, 0.08);
+      --accent1: #3070b0;
+      --accent2: #4dabf7;
+      --accent3: #20c997;
+
+      --grad-color-1: #4dabf7;
+      --grad-color-2: #ffde2f;
+      --grad1-pos-x: 15%;
+      --grad1-pos-y: 85%;
+      --grad2-pos-x: 85%;
+      --grad2-pos-y: 15%;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background: var(--bg-color);
+      overflow: hidden;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      position: relative;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    body::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background-image:
+        radial-gradient(circle at var(--grad1-pos-x) var(--grad1-pos-y), var(--grad-color-1), transparent 40%),
+        radial-gradient(circle at var(--grad2-pos-x) var(--grad2-pos-y), var(--grad-color-2), transparent 40%);
+      opacity: 0.2;
+      animation: gentle-float 25s ease-in-out infinite;
+      transition: background-image 1.2s ease-in-out;
+    }
+
+    @keyframes gentle-float {
+      0%, 100% { transform: translateY(0px) translateX(0px) scale(1); }
+      25% { transform: translateY(-15px) translateX(10px) scale(1.02); }
+      75% { transform: translateY(10px) translateX(-15px) scale(0.98); }
+    }
+
+    #message {
+      width: 95vw;
+      max-width: 1800px;
+      height: 90vh;
+      padding: 40px;
+      z-index: 2;
+      position: relative;
+      backdrop-filter: blur(16px) saturate(180%);
+      -webkit-backdrop-filter: blur(16px) saturate(180%);
+      background: var(--card-bg-color);
+      border-radius: 30px;
+      border: 1px solid var(--border-color);
+      box-shadow: 0 15px 35px var(--shadow-color);
+      transition: opacity 0.8s ease, transform 0.8s ease;
+
+      display: flex;
+      flex-direction: column;
+      text-align: center;
+    }
+
+    .message-header, .message-body, .message-footer {
+        width: 100%;
+    }
+
+    .message-header {
+      flex-shrink: 0;
+      padding-bottom: 1rem;
+    }
+
+    .message-body {
+        flex-grow: 1;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        overflow: hidden;
+        padding: 0.5rem 2%;
+    }
+    
+    .message-footer {
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding-top: 1rem;
+    }
+
+    .footer-content {
+      opacity: 0;
+      transition: opacity 0.8s ease 0.3s;
+    }
+    .footer-content.show {
+      opacity: 1;
+    }
+
+    #message.hide {
+      opacity: 0;
+      transform: scale(0.95);
+    }
+
+    .recipient {
+      font-size: clamp(2.5rem, 10vw, 6rem);
+      font-weight: 800;
+      color: var(--heading-color);
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+      letter-spacing: -0.02em;
+      opacity: 0;
+      transform: translateY(-30px) scale(0.8);
+      transition: opacity 0.8s ease, transform 0.8s ease;
+    }
+
+    .recipient.show {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    .message-text {
+      font-size: clamp(2rem, 8vw, 4.5rem);
+      line-height: 1.4;
+      white-space: normal;
+      overflow-wrap: break-word;
+      font-weight: 400;
+      color: var(--text-color);
+      text-shadow: 0 1px 5px rgba(0, 0, 0, 0.05);
+      width: 100%;
+      max-height: 100%;
+      transition: font-size 0.4s ease-in-out;
+      text-align: center;
+    }
+
+    .sender {
+      font-size: clamp(1.5rem, 5vw, 2.8rem);
+      font-weight: 400;
+      color: var(--subtle-text-color);
+      margin-top: 1em;
+    }
+
+    .hashtag-container {
+        width: 100%;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5em;
+    }
+
+    .hashtag-word {
+      display: inline-block;
+      opacity: 0;
+      transform: translateY(20px) scale(0.8);
+      transition: all 0.6s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+    }
+
+    .hashtag-word.show {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    .letter {
+      opacity: 0;
+      display: inline-block;
+      transform: translateY(30px) scale(0.8) rotate(5deg);
+      transition: all 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+    }
+
+    .letter.show {
+      opacity: 1;
+      transform: translateY(0) scale(1) rotate(0deg);
+    }
+
+    .fade-out {
+      animation: fadeOutSimple 1s ease-in forwards;
+    }
+
+    @keyframes fadeOutSimple {
+      0% { opacity: 1; transform: scale(1); }
+      100% { opacity: 0; transform: scale(0.95); }
+    }
+
+    @keyframes containerGlow {
+      0%, 100% { box-shadow: 0 15px 35px var(--shadow-color), 0 0 0 1px var(--border-color); }
+      50% { box-shadow: 0 20px 50px var(--shadow-color), 0 0 40px rgba(48, 112, 176, 0.2), 0 0 0 1px var(--border-color); }
+    }
+
+    #message.celebrating { animation: containerGlow 2s ease-in-out; }
+
+    .sparkle {
+      position: absolute;
+      width: 5px;
+      height: 5px;
+      background: var(--accent1);
+      border-radius: 50%;
+      pointer-events: none;
+      animation: sparkleFloat 3s linear forwards;
+      box-shadow: 0 0 8px var(--accent1);
+    }
+    @keyframes sparkleFloat {
+      0% { opacity: 0; transform: translateY(0) scale(0); }
+      10% { opacity: 1; transform: translateY(-10px) scale(1); }
+      90% { opacity: 1; }
+      100% { opacity: 0; transform: translateY(-100px) scale(0); }
+    }
+
+    @media (max-width: 768px) {
+      #message {
+        width: 95vw;
+        max-width: 95vw;
+        height: 95vh;
+        padding: 30px 20px;
+        border-radius: 20px;
+      }
+      .message-body {
+        padding: 0.5rem 2%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="message"></div>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.4.0/dist/confetti.browser.min.js"></script>
+  <script>
+    const companyId = 'e62a5679-4687-4594-ab2a-efc7da2872c9';
+    const aNectarToken = 'YOUR_JWT_HERE'; // replace with your JWT
+    const endpoint = `https://integrations.nectarhr.com/culture-feed?companyId=${companyId}`;
+    const headers = { 'Accept': 'application/json', 'a_nectar': aNectarToken };
+
+    const LETTER_DELAY = 40;
+    const DISPLAY_TIME = 5000;
+    const FADE_OUT = 1000;
+    const RETRY_DELAY = 5000;
+    const CONFETTI_BURSTS = 15;
+
+    let shoutouts = [], idx = 0;
+    let isFetching = false;
+
+    const hashtagColors = {
+        '#BeDifferent': ['#ff6b14', '#ffde2f'],
+        '#BringTheWow': ['#ffde2f', '#4dabf7'],
+        '#BuildSomethingGreatTogether': ['#3070b0', '#20c997']
+    };
+
+    function setDynamicBackground(tags = []) {
+        let potentialColors = [];
+        if (tags.length > 0) {
+            tags.forEach(tag => {
+                if (hashtagColors[tag]) {
+                    potentialColors.push(...hashtagColors[tag]);
+                }
+            });
+        }
+        if (potentialColors.length < 2) {
+            potentialColors = Object.values(hashtagColors).flat();
+        }
+        let color1 = potentialColors[Math.floor(Math.random() * potentialColors.length)];
+        let color2 = potentialColors[Math.floor(Math.random() * potentialColors.length)];
+        while (potentialColors.length > 1 && color1 === color2) {
+            color2 = potentialColors[Math.floor(Math.random() * potentialColors.length)];
+        }
+        const root = document.documentElement;
+        root.style.setProperty('--grad-color-1', color1);
+        root.style.setProperty('--grad-color-2', color2);
+        root.style.setProperty('--grad1-pos-x', `${Math.random() * 100}%`);
+        root.style.setProperty('--grad1-pos-y', `${Math.random() * 100}%`);
+        root.style.setProperty('--grad2-pos-x', `${Math.random() * 100}%`);
+        root.style.setProperty('--grad2-pos-y', `${Math.random() * 100}%`);
+    }
+
+    async function fetchShoutouts() {
+      if (isFetching) return;
+      isFetching = true;
+      console.log('Fetching new shoutouts...');
+      try {
+        const timestamp = Date.now();
+        const urlWithCacheBuster = `${endpoint}&_t=${timestamp}`;
+        const res = await fetch(urlWithCacheBuster, {
+          headers: { ...headers, 'Cache-Control': 'no-cache', 'Pragma': 'no-cache', 'Expires': '0' }
+        });
+        if (!res.ok) throw new Error(`HTTP Status: ${res.status}`);
+        const data = await res.json();
+        const newShoutouts = data.shoutouts;
+
+        if (newShoutouts && newShoutouts.length > 0) {
+          shoutouts = newShoutouts;
+        } else {
+          shoutouts = [];
+        }
+      } catch (e) {
+        console.error('Fetch error:', e);
+        shoutouts = [];
+      } finally {
+        isFetching = false;
+      }
+    }
+
+    function createSparkles(element) {
+      const rect = element.getBoundingClientRect();
+      for (let i = 0; i < 20; i++) {
+        const sparkle = document.createElement('div');
+        sparkle.className = 'sparkle';
+        sparkle.style.left = (rect.left + Math.random() * rect.width) + 'px';
+        sparkle.style.top = (rect.top + Math.random() * rect.height) + 'px';
+        sparkle.style.animationDelay = Math.random() * 1 + 's';
+        document.body.appendChild(sparkle);
+        setTimeout(() => document.body.removeChild(sparkle), 3000);
+      }
+    }
+
+    function randomConfetti() {
+      const colors = ['#3070b0', '#ff6b14', '#ffde2f', '#4dabf7', '#ffffff'];
+      for (let i = 0; i < CONFETTI_BURSTS; i++) {
+        setTimeout(() => {
+          confetti({
+            particleCount: Math.floor(Math.random() * 150 + 100),
+            spread: Math.random() * 120 + 60,
+            startVelocity: Math.random() * 50 + 30,
+            origin: { x: Math.random() * 0.8 + 0.1, y: Math.random() * 0.3 - 0.1 },
+            colors: colors, shapes: ['square', 'circle'], scalar: Math.random() * 0.8 + 0.6,
+            gravity: 0.7, ticks: 500
+          });
+        }, i * 150);
+      }
+    }
+    
+    // =================================================================
+    // NEW, ROBUST FUNCTION: Throws out the old loop and directly calculates the perfect size.
+    // =================================================================
+    function adjustFontSize(element) {
+        const container = element.parentElement;
+        
+        // Temporarily reset font size to the CSS default to get a baseline
+        element.style.fontSize = ''; 
+        
+        const containerHeight = container.clientHeight;
+        const textHeight = element.scrollHeight;
+
+        // Only scale down if the text is actually overflowing
+        if (textHeight > containerHeight) {
+            const currentFontSize = parseFloat(window.getComputedStyle(element, null).getPropertyValue('font-size'));
+            
+            // Calculate the precise scaling factor needed
+            const scaleFactor = containerHeight / textHeight;
+            
+            // Apply the new size, with a small buffer to prevent rounding errors
+            const newSize = Math.floor(currentFontSize * scaleFactor * 0.95);
+            
+            // Ensure the text never becomes unreadably small
+            const finalSize = Math.max(16, newSize); 
+
+            element.style.fontSize = finalSize + 'px';
+        }
+        // If it's not overflowing, we do nothing and let the default CSS size apply.
+    }
+
+    function showShoutout(item) {
+        const msgEl = document.getElementById('message');
+        msgEl.innerHTML = '';
+        msgEl.classList.remove('celebrating');
+
+        const header = document.createElement('div'); header.className = 'message-header';
+        const body = document.createElement('div'); body.className = 'message-body';
+        const footer = document.createElement('div'); footer.className = 'message-footer';
+        msgEl.append(header, body, footer);
+
+        const rec = document.createElement('div');
+        rec.className = 'recipient';
+        rec.textContent = (item.mentionsData[0] && `${item.mentionsData[0].first_name}${item.mentionsData[0].last_name ? ' ' + item.mentionsData[0].last_name : ''}`) || item.sender.first_name;
+        header.append(rec);
+        setTimeout(() => rec.classList.add('show'), 100);
+
+        const msgContainer = document.createElement('div');
+        msgContainer.className = 'message-text';
+        body.append(msgContainer);
+
+        const fullText = item.command.replace(/^@\w+\s*/, '').replace(/\+\d+\b/g, '').trim();
+        const tags = fullText.match(/#BeDifferent|#BringTheWow|#BuildSomethingGreatTogether/g) || [];
+        setDynamicBackground(tags);
+        const textWithoutTags = fullText.replace(/#BeDifferent|#BringTheWow|#BuildSomethingGreatTogether/g, '').trim();
+        const words = textWithoutTags.split(' ');
+        
+        const footerContent = document.createElement('div');
+        footerContent.className = 'footer-content';
+        const snd = document.createElement('div');
+        snd.className = 'sender';
+        snd.textContent = `— ${item.sender.first_name}${item.sender.last_name ? ' ' + item.sender.last_name : ''}`;
+
+        if (tags.length > 0) {
+            const hashtagContainer = document.createElement('div');
+            hashtagContainer.className = 'hashtag-container';
+            tags.forEach((tag) => {
+                const hashtagEl = document.createElement('div');
+                const hashtagWords = tag.split(/(?=[A-Z])/);
+                hashtagWords[0] = hashtagWords[0].replace('#', '#');
+                hashtagWords.forEach((word) => {
+                    const wordSpan = document.createElement('span');
+                    wordSpan.className = 'hashtag-word';
+                    wordSpan.textContent = word + ' ';
+                    let style = '';
+                    if (tag === '#BeDifferent') style = `font-size: clamp(2.5rem, 9vw, 5rem); font-weight: 800; background: linear-gradient(45deg, #ff6b14, #ffde2f); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;`;
+                    else if (tag === '#BringTheWow') style = `font-size: clamp(2.5rem, 9vw, 5rem); font-weight: 800; color: #ffde2f; text-shadow: 0 0 20px rgba(255, 222, 47, 0.8);`;
+                    else if (tag === '#BuildSomethingGreatTogether') style = `font-size: clamp(2rem, 7vw, 4rem); font-weight: 800; color: #3070b0; text-shadow: 0 0 20px rgba(48, 112, 176, 0.6);`;
+                    wordSpan.style.cssText = style;
+                    hashtagEl.appendChild(wordSpan);
+                });
+                hashtagContainer.appendChild(hashtagEl);
+            });
+            footerContent.prepend(hashtagContainer);
+        }
+        footerContent.append(snd);
+        footer.append(footerContent);
+
+        setTimeout(() => {
+            words.forEach((word) => {
+                const wordSpan = document.createElement('span');
+                wordSpan.style.cssText = `display: inline-block; margin-right: 0.3em;`;
+                [...word].forEach(ch => {
+                    const span = document.createElement('span');
+                    span.className = 'letter';
+                    span.textContent = ch;
+                    wordSpan.append(span);
+                });
+                msgContainer.append(wordSpan);
+            });
+
+            const letters = msgContainer.querySelectorAll('.letter');
+            letters.forEach((span, index) => {
+                setTimeout(() => span.classList.add('show'), index * LETTER_DELAY);
+            });
+
+            const messageCompleteDelay = letters.length * LETTER_DELAY + 500;
+
+            setTimeout(() => {
+                adjustFontSize(msgContainer);
+
+                msgEl.classList.add('celebrating');
+                createSparkles(msgContainer);
+                randomConfetti();
+                
+                footerContent.classList.add('show');
+                const hashtagWords = footerContent.querySelectorAll('.hashtag-word');
+                hashtagWords.forEach((word, index) => {
+                  setTimeout(() => word.classList.add('show'), index * 150);
+                });
+
+                setTimeout(() => {
+                    header.classList.add('fade-out');
+                    body.classList.add('fade-out');
+                    footer.classList.add('fade-out');
+                    const extraTime = tags.length > 0 ? 2500 : 0;
+                    setTimeout(cycle, FADE_OUT + extraTime);
+                }, DISPLAY_TIME + 2000);
+
+            }, messageCompleteDelay);
+        }, 800);
+    }
+
+    async function cycle() {
+      if (idx >= shoutouts.length) {
+        idx = 0;
+        shoutouts = [];
+        await fetchShoutouts();
+        if (shoutouts.length === 0) {
+            console.log(`No shoutouts. Retrying in ${RETRY_DELAY / 1000}s.`);
+            setTimeout(cycle, RETRY_DELAY);
+            return;
+        }
+      }
+
+      const item = shoutouts[idx];
+      console.log(`Showing shoutout ${idx + 1}/${shoutouts.length}`);
+      idx++;
+      showShoutout(item);
+    }
+
+    window.addEventListener('load', () => {
+      console.log('Culture Feed Display started'); 
+      cycle();
+    });
+
+  </script>
+</body>
+</html>
