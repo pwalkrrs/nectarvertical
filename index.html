@@ -305,7 +305,11 @@
         const newShoutouts = data.shoutouts;
 
         if (newShoutouts && newShoutouts.length > 0) {
-          shoutouts = newShoutouts;
+          // ======================= CHANGE IS HERE =======================
+          // Filter the array to only include human-to-human shoutouts
+          shoutouts = newShoutouts.filter(item => item.type === 'Shoutout');
+          console.log(`Found ${shoutouts.length} human-to-human shoutouts.`);
+          // ===================== END OF CHANGE =======================
         } else {
           shoutouts = [];
         }
@@ -346,34 +350,18 @@
       }
     }
     
-    // =================================================================
-    // NEW, ROBUST FUNCTION: Throws out the old loop and directly calculates the perfect size.
-    // =================================================================
     function adjustFontSize(element) {
         const container = element.parentElement;
-        
-        // Temporarily reset font size to the CSS default to get a baseline
         element.style.fontSize = ''; 
-        
         const containerHeight = container.clientHeight;
         const textHeight = element.scrollHeight;
-
-        // Only scale down if the text is actually overflowing
         if (textHeight > containerHeight) {
             const currentFontSize = parseFloat(window.getComputedStyle(element, null).getPropertyValue('font-size'));
-            
-            // Calculate the precise scaling factor needed
             const scaleFactor = containerHeight / textHeight;
-            
-            // Apply the new size, with a small buffer to prevent rounding errors
             const newSize = Math.floor(currentFontSize * scaleFactor * 0.95);
-            
-            // Ensure the text never becomes unreadably small
             const finalSize = Math.max(16, newSize); 
-
             element.style.fontSize = finalSize + 'px';
         }
-        // If it's not overflowing, we do nothing and let the default CSS size apply.
     }
 
     function showShoutout(item) {
@@ -388,7 +376,7 @@
 
         const rec = document.createElement('div');
         rec.className = 'recipient';
-        rec.textContent = (item.mentionsData[0] && `${item.mentionsData[0].first_name}${item.mentionsData[0].last_name ? ' ' + item.mentionsData[0].last_name : ''}`) || item.sender.first_name;
+        rec.textContent = (item.mentionsData[0] && `${item.mentionsData[0].first_name}${item.mentionsData[0].last_name ? ' ' + item.mentionsData[0].last_name : ''}`) || 'Celebration';
         header.append(rec);
         setTimeout(() => rec.classList.add('show'), 100);
 
@@ -404,9 +392,14 @@
         
         const footerContent = document.createElement('div');
         footerContent.className = 'footer-content';
-        const snd = document.createElement('div');
-        snd.className = 'sender';
-        snd.textContent = `— ${item.sender.first_name}${item.sender.last_name ? ' ' + item.sender.last_name : ''}`;
+        
+        // Since we are now filtering, item.sender should always exist, but this check is good practice.
+        if (item.sender) {
+            const snd = document.createElement('div');
+            snd.className = 'sender';
+            snd.textContent = `— ${item.sender.first_name}${item.sender.last_name ? ' ' + item.sender.last_name : ''}`;
+            footerContent.append(snd);
+        }
 
         if (tags.length > 0) {
             const hashtagContainer = document.createElement('div');
@@ -428,9 +421,9 @@
                 });
                 hashtagContainer.appendChild(hashtagEl);
             });
-            footerContent.prepend(hashtagContainer);
+            footerContent.appendChild(hashtagContainer); 
         }
-        footerContent.append(snd);
+
         footer.append(footerContent);
 
         setTimeout(() => {
@@ -481,13 +474,19 @@
     async function cycle() {
       if (idx >= shoutouts.length) {
         idx = 0;
-        shoutouts = [];
-        await fetchShoutouts();
+        await fetchShoutouts(); // No need to clear the array, will be overwritten
         if (shoutouts.length === 0) {
-            console.log(`No shoutouts. Retrying in ${RETRY_DELAY / 1000}s.`);
+            console.log(`No human-to-human shoutouts found. Retrying in ${RETRY_DELAY / 1000}s.`);
             setTimeout(cycle, RETRY_DELAY);
             return;
         }
+      }
+
+      // This condition handles the case where the initial fetch returns no valid shoutouts
+      if (shoutouts.length === 0) {
+          console.log(`No human-to-human shoutouts found. Retrying in ${RETRY_DELAY / 1000}s.`);
+          setTimeout(cycle, RETRY_DELAY);
+          return;
       }
 
       const item = shoutouts[idx];
